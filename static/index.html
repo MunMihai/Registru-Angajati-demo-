@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registru Angajați</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes slide-in { from { transform: translateX(110%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .toast-enter { animation: slide-in 0.25s ease-out; }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+
+<!-- Toast container -->
+<div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+<!-- ===== LOGIN ===== -->
+<div id="login-section" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-600 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-sm">
+        <div class="text-center mb-8">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-2xl mb-4 shadow">
+                <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900">Registru Angajați</h1>
+            <p class="text-gray-500 text-sm mt-1">Autentificați-vă pentru a continua</p>
+        </div>
+        <form id="login-form" class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Utilizator</label>
+                <input type="text" id="username" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" required>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Parolă</label>
+                <input type="password" id="password" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" required>
+            </div>
+            <div id="login-error" class="hidden p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm"></div>
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg transition text-sm">
+                Autentificare
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="employees-section" class="hidden min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="bg-slate-900 text-white px-6 py-3 flex items-center justify-between shadow-lg sticky top-0 z-30">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+            </div>
+            <span class="font-bold text-lg tracking-tight">Registru Angajați</span>
+        </div>
+        <button id="logout-btn" class="flex items-center gap-2 px-3 py-1.5 bg-slate-700 hover:bg-slate-600 rounded-lg text-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+            </svg>
+            Deconectare
+        </button>
+    </header>
+
+    <main class="flex-1 p-6 w-full max-w-screen-2xl mx-auto">
+
+        <!-- Stats -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Total Angajați</p>
+                <p id="stat-total" class="text-3xl font-bold text-gray-900">—</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Vârstă Medie</p>
+                <p id="stat-avg-age" class="text-3xl font-bold text-blue-600">—</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Staj Mediu</p>
+                <p id="stat-avg-staj" class="text-3xl font-bold text-emerald-600">—</p>
+            </div>
+            <div class="bg-white rounded-xl p-4 shadow-sm border border-gray-100">
+                <p class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Masculin / Feminin</p>
+                <p id="stat-gen" class="text-3xl font-bold text-purple-600">—</p>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-4">
+            <div class="flex flex-wrap gap-3 items-center justify-between">
+                <div class="flex flex-wrap gap-2 flex-1">
+                    <div class="relative">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input type="text" id="search-nume" placeholder="Nume" class="pl-8 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none w-32">
+                    </div>
+                    <div class="relative">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input type="text" id="search-prenume" placeholder="Prenume" class="pl-8 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none w-32">
+                    </div>
+                    <div class="relative">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input type="text" id="search-functie" placeholder="Funcție" class="pl-8 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none w-40">
+                    </div>
+                    <div class="relative">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input type="text" id="search-telefon" placeholder="Telefon" class="pl-8 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none w-36">
+                    </div>
+                    <button onclick="clearSearch()" class="px-3 py-2 text-sm text-gray-500 hover:text-gray-700 border border-gray-300 rounded-lg hover:bg-gray-50 transition">
+                        Resetează
+                    </button>
+                </div>
+                <button id="add-employee-btn" class="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition shadow-sm shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+                    Adaugă Angajat
+                </button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-200 text-left">
+                            <th id="th-nume" onclick="setSort('nume')" class="px-4 py-3 font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 select-none whitespace-nowrap">
+                                <div class="flex items-center gap-1">Nume <span class="sort-icon text-gray-300 text-xs">↕</span></div>
+                            </th>
+                            <th id="th-prenume" onclick="setSort('prenume')" class="px-4 py-3 font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 select-none whitespace-nowrap">
+                                <div class="flex items-center gap-1">Prenume <span class="sort-icon text-gray-300 text-xs">↕</span></div>
+                            </th>
+                            <th id="th-varsta" onclick="setSort('varsta')" class="px-4 py-3 font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 select-none whitespace-nowrap">
+                                <div class="flex items-center gap-1">Vârstă <span class="sort-icon text-gray-300 text-xs">↕</span></div>
+                            </th>
+                            <th class="px-4 py-3 font-semibold text-gray-600 whitespace-nowrap">Gen</th>
+                            <th id="th-staj" onclick="setSort('staj')" class="px-4 py-3 font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 select-none whitespace-nowrap">
+                                <div class="flex items-center gap-1">Staj <span class="sort-icon text-gray-300 text-xs">↕</span></div>
+                            </th>
+                            <th class="px-4 py-3 font-semibold text-gray-600">Funcție</th>
+                            <th class="px-4 py-3 font-semibold text-gray-600 whitespace-nowrap">Telefon</th>
+                            <th class="px-4 py-3 font-semibold text-gray-600 text-center whitespace-nowrap">Acțiuni</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employees-tbody">
+                        <tr id="empty-row" class="hidden">
+                            <td colspan="8" class="text-center py-14">
+                                <svg class="w-12 h-12 text-gray-200 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <p class="text-gray-400 font-medium">Nu au fost găsiți angajați</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-4 py-2 border-t border-gray-100 bg-gray-50 text-xs text-gray-400 text-right">
+                <span id="results-count"></span>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- ===== FORM MODAL ===== -->
+<div id="employee-modal" class="hidden fixed inset-0 bg-black/50 z-40 flex items-start justify-center p-4 pt-12 overflow-y-auto" onclick="handleModalBackdrop(event,'employee-modal')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col my-auto" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
+            <h3 id="modal-title" class="text-lg font-semibold text-gray-900">Adaugă Angajat</h3>
+            <button onclick="hideModal('employee-modal')" class="p-1.5 hover:bg-gray-100 rounded-lg transition text-gray-400 hover:text-gray-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div class="px-6 py-4 overflow-y-auto max-h-[65vh]">
+            <div id="form-error-banner" class="hidden mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm"></div>
+            <form id="employee-form" novalidate class="space-y-4">
+                <input type="hidden" id="employee-id">
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">IDNP <span class="text-red-500">*</span></label>
+                    <input type="text" id="employee-idnp" maxlength="13" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <p id="err-idnp" class="hidden mt-1 text-xs text-red-500"></p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nume <span class="text-red-500">*</span></label>
+                        <input type="text" id="employee-nume" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <p id="err-nume" class="hidden mt-1 text-xs text-red-500"></p>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Prenume <span class="text-red-500">*</span></label>
+                        <input type="text" id="employee-prenume" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <p id="err-prenume" class="hidden mt-1 text-xs text-red-500"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Titlul Funcției <span class="text-red-500">*</span></label>
+                    <select id="employee-titlu_functie" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
+                        <option value="">Selectați funcția...</option>
+                    </select>
+                    <p id="err-titlu_functie" class="hidden mt-1 text-xs text-red-500"></p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Sex <span class="text-red-500">*</span></label>
+                        <select id="employee-sex" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
+                            <option value="M">Masculin</option>
+                            <option value="F">Feminin</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Data Nașterii <span class="text-red-500">*</span></label>
+                        <input type="date" id="employee-data_nasterii" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <p id="err-data_nasterii" class="hidden mt-1 text-xs text-red-500"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Domiciliul</label>
+                    <input type="text" id="employee-domiciliul" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Telefon <span class="text-red-500">*</span></label>
+                    <div class="flex gap-2">
+                        <select id="employee-telefon-country" class="px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white w-28 shrink-0">
+                            <option value="">Țară</option>
+                        </select>
+                        <input type="text" id="employee-telefon-number" placeholder="Număr de telefon" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <p id="err-telefon" class="hidden mt-1 text-xs text-red-500"></p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="text" id="employee-email" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <p id="err-email" class="hidden mt-1 text-xs text-red-500"></p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Data Angajării <span class="text-red-500">*</span></label>
+                    <input type="date" id="employee-data_angajarii" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <p id="err-data_angajarii" class="hidden mt-1 text-xs text-red-500"></p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Observații</label>
+                    <textarea id="employee-observatii" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"></textarea>
+                </div>
+            </form>
+        </div>
+        <div class="px-6 py-4 border-t border-gray-200 flex justify-end gap-3 shrink-0">
+            <button onclick="hideModal('employee-modal')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
+                Anulează
+            </button>
+            <button id="save-employee-btn" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-lg transition">
+                <svg id="save-spinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                </svg>
+                <span id="save-text">Salvează</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== VIEW MODAL ===== -->
+<div id="view-modal" class="hidden fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-4" onclick="handleModalBackdrop(event,'view-modal')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
+            <h3 id="view-modal-title" class="text-lg font-semibold text-gray-900">Detalii Angajat</h3>
+            <button onclick="hideModal('view-modal')" class="p-1.5 hover:bg-gray-100 rounded-lg transition text-gray-400 hover:text-gray-600">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+        <div id="view-employee-content" class="overflow-y-auto flex-1 px-6 py-4"></div>
+        <div class="px-6 py-4 border-t border-gray-200 flex justify-end shrink-0">
+            <button onclick="hideModal('view-modal')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition">Închide</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== DELETE CONFIRM MODAL ===== -->
+<div id="delete-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
+        <div class="flex items-start gap-3 mb-4">
+            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center shrink-0 mt-0.5">
+                <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+            </div>
+            <div>
+                <h3 class="font-semibold text-gray-900">Confirmare ștergere</h3>
+                <p id="delete-modal-text" class="text-sm text-gray-500 mt-1">Această acțiune este ireversibilă.</p>
+            </div>
+        </div>
+        <div class="flex gap-3 justify-end">
+            <button onclick="hideModal('delete-modal')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition">Anulează</button>
+            <button id="delete-confirm-btn" class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition">Șterge</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://localhost:5000';
+    let token = localStorage.getItem('token');
+    let functions = [];
+    let countryCodes = {};
+    let allEmployees = [];
+    let sortField = null;
+    let sortDir = 'asc';
+    let pendingDeleteId = null;
+
+    // ===== UTILS =====
+    function calculateStajMonths(hireDate) {
+        const hire = new Date(hireDate);
+        const today = new Date();
+        return (today.getFullYear() - hire.getFullYear()) * 12 + today.getMonth() - hire.getMonth();
+    }
+
+    function formatStaj(months) {
+        if (months < 1) return '< 1 lună';
+        if (months < 12) return months + ' luni';
+        const y = Math.floor(months / 12);
+        const m = months % 12;
+        return m > 0 ? y + ' ani ' + m + ' luni' : y + ' ani';
+    }
+
+    // ===== MODAL =====
+    function showModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+    function hideModal(id) {
+        document.getElementById(id).classList.add('hidden');
+        if (!document.querySelector('[id$="-modal"]:not(.hidden)')) {
+            document.body.style.overflow = '';
+        }
+    }
+    function handleModalBackdrop(e, id) {
+        if (e.target === document.getElementById(id)) hideModal(id);
+    }
+
+    // ===== TOAST =====
+    function showToast(message, type) {
+        const container = document.getElementById('toast-container');
+        const bg = type === 'error' ? 'bg-red-500' : type === 'info' ? 'bg-blue-500' : 'bg-emerald-500';
+        const toast = document.createElement('div');
+        toast.className = 'pointer-events-auto ' + bg + ' text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 min-w-60 max-w-xs toast-enter';
+        toast.innerHTML = '<span class="flex-1 text-sm font-medium">' + message + '</span>' +
+            '<button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100 shrink-0">' +
+            '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>' +
+            '</button>';
+        container.appendChild(toast);
+        setTimeout(() => toast.remove(), 3500);
+    }
+
+    // ===== STATS =====
+    function updateStats(employees) {
+        document.getElementById('stat-total').textContent = employees.length;
+        if (employees.length === 0) {
+            ['stat-avg-age','stat-avg-staj','stat-gen'].forEach(id => document.getElementById(id).textContent = '—');
+            return;
+        }
+        const avgAge = Math.round(employees.reduce((s, e) => s + e.varsta, 0) / employees.length);
+        document.getElementById('stat-avg-age').textContent = avgAge + ' ani';
+        const avgStaj = Math.round(employees.reduce((s, e) => s + calculateStajMonths(e.data_angajarii), 0) / employees.length);
+        document.getElementById('stat-avg-staj').textContent = formatStaj(avgStaj);
+        const mCount = employees.filter(e => e.sex === 'M').length;
+        document.getElementById('stat-gen').textContent = mCount + 'M / ' + (employees.length - mCount) + 'F';
+    }
+
+    // ===== SEARCH & SORT =====
+    function getFilteredSorted() {
+        const sN = document.getElementById('search-nume').value.toLowerCase();
+        const sP = document.getElementById('search-prenume').value.toLowerCase();
+        const sF = document.getElementById('search-functie').value.toLowerCase();
+        const sT = document.getElementById('search-telefon').value.toLowerCase();
+        let result = allEmployees.filter(e =>
+            (!sN || e.nume.toLowerCase().includes(sN)) &&
+            (!sP || e.prenume.toLowerCase().includes(sP)) &&
+            (!sF || e.titlu_functie.toLowerCase().includes(sF)) &&
+            (!sT || e.telefon.toLowerCase().includes(sT))
+        );
+        if (sortField) {
+            result = result.slice().sort((a, b) => {
+                let av = sortField === 'staj' ? calculateStajMonths(a.data_angajarii) : a[sortField];
+                let bv = sortField === 'staj' ? calculateStajMonths(b.data_angajarii) : b[sortField];
+                if (typeof av === 'string') { av = av.toLowerCase(); bv = bv.toLowerCase(); }
+                if (av < bv) return sortDir === 'asc' ? -1 : 1;
+                if (av > bv) return sortDir === 'asc' ? 1 : -1;
+                return 0;
+            });
+        }
+        return result;
+    }
+
+    function setSort(field) {
+        sortDir = sortField === field ? (sortDir === 'asc' ? 'desc' : 'asc') : 'asc';
+        sortField = field;
+        updateSortIcons();
+        renderTable(getFilteredSorted());
+    }
+
+    function updateSortIcons() {
+        document.querySelectorAll('[id^="th-"] .sort-icon').forEach(el => {
+            el.textContent = '↕';
+            el.className = 'sort-icon text-gray-300 text-xs';
+        });
+        if (sortField) {
+            const th = document.getElementById('th-' + sortField);
+            if (th) {
+                const icon = th.querySelector('.sort-icon');
+                icon.textContent = sortDir === 'asc' ? '↑' : '↓';
+                icon.className = 'sort-icon text-blue-500 text-xs';
+            }
+        }
+    }
+
+    function clearSearch() {
+        ['search-nume','search-prenume','search-functie','search-telefon'].forEach(id => document.getElementById(id).value = '');
+        renderTable(getFilteredSorted());
+    }
+
+    ['search-nume','search-prenume','search-functie','search-telefon'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => renderTable(getFilteredSorted()));
+    });
+
+    // ===== RENDER TABLE =====
+    function renderTable(employees) {
+        const tbody = document.getElementById('employees-tbody');
+        const emptyRow = document.getElementById('empty-row');
+        Array.from(tbody.children).forEach(tr => { if (tr.id !== 'empty-row') tr.remove(); });
+
+        if (employees.length === 0) {
+            emptyRow.classList.remove('hidden');
+            document.getElementById('results-count').textContent = 'Niciun rezultat';
+            return;
+        }
+        emptyRow.classList.add('hidden');
+
+        employees.forEach((emp, i) => {
+            const staj = formatStaj(calculateStajMonths(emp.data_angajarii));
+            const gBadge = emp.sex === 'M'
+                ? '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">M</span>'
+                : '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold bg-pink-100 text-pink-700">F</span>';
+            const rowBg = i % 2 === 1 ? 'bg-gray-50/50' : '';
+            const tr = document.createElement('tr');
+            tr.className = rowBg + ' border-b border-gray-100 hover:bg-blue-50/40 transition-colors';
+            tr.innerHTML =
+                '<td class="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">' + emp.nume + '</td>' +
+                '<td class="px-4 py-3 text-gray-700 whitespace-nowrap">' + emp.prenume + '</td>' +
+                '<td class="px-4 py-3 text-gray-700 whitespace-nowrap">' + emp.varsta + ' ani</td>' +
+                '<td class="px-4 py-3">' + gBadge + '</td>' +
+                '<td class="px-4 py-3 text-gray-700 whitespace-nowrap">' + staj + '</td>' +
+                '<td class="px-4 py-3 text-gray-600 max-w-[200px] truncate" title="' + emp.titlu_functie + '">' + emp.titlu_functie + '</td>' +
+                '<td class="px-4 py-3 text-gray-600 font-mono text-xs whitespace-nowrap">' + emp.telefon + '</td>' +
+                '<td class="px-4 py-3">' +
+                    '<div class="flex items-center justify-center gap-0.5">' +
+                        '<button onclick="viewEmployee(' + emp.id + ')" title="Vizualizare" class="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">' +
+                            '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>' +
+                        '</button>' +
+                        '<button onclick="editEmployee(' + emp.id + ')" title="Editează" class="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition">' +
+                            '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>' +
+                        '</button>' +
+                        '<button onclick="confirmDelete(' + emp.id + ',\'' + emp.nume.replace(/'/g, "\\'") + ' ' + emp.prenume.replace(/'/g, "\\'") + '\')" title="Șterge" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">' +
+                            '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
+                        '</button>' +
+                    '</div>' +
+                '</td>';
+            tbody.appendChild(tr);
+        });
+
+        const shown = employees.length;
+        const total = allEmployees.length;
+        document.getElementById('results-count').textContent = shown < total
+            ? shown + ' din ' + total + ' angajați'
+            : total + (total === 1 ? ' angajat' : ' angajați');
+    }
+
+    // ===== CONFIG =====
+    async function loadConfig() {
+        try {
+            const [fRes, cRes] = await Promise.all([
+                fetch(API_BASE + '/config/functions'),
+                fetch(API_BASE + '/config/country-codes')
+            ]);
+            if (fRes.ok) {
+                const data = await fRes.json();
+                functions = data.functions;
+                const sel = document.getElementById('employee-titlu_functie');
+                functions.forEach(f => { const o = document.createElement('option'); o.value = f; o.textContent = f; sel.appendChild(o); });
+            }
+            if (cRes.ok) {
+                const data = await cRes.json();
+                countryCodes = data.country_codes;
+                const sel = document.getElementById('employee-telefon-country');
+                Object.keys(countryCodes).forEach(code => { const o = document.createElement('option'); o.value = code; o.textContent = code + ' ' + countryCodes[code]; sel.appendChild(o); });
+            }
+        } catch (e) { console.error('Config error', e); }
+    }
+
+    // ===== LOAD =====
+    async function loadEmployees() {
+        try {
+            const res = await fetch(API_BASE + '/employees', { headers: { 'Authorization': 'Bearer ' + token } });
+            if (res.ok) {
+                allEmployees = await res.json();
+                updateStats(allEmployees);
+                renderTable(getFilteredSorted());
+            } else if (res.status === 401) {
+                showLoginSection();
+            }
+        } catch (e) { console.error('Load error', e); }
+    }
+
+    // ===== SECTIONS =====
+    function showLoginSection() {
+        document.getElementById('login-section').classList.remove('hidden');
+        document.getElementById('employees-section').classList.add('hidden');
+    }
+    function showEmployeesSection() {
+        document.getElementById('login-section').classList.add('hidden');
+        document.getElementById('employees-section').classList.remove('hidden');
+    }
+
+    // ===== LOGIN =====
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            const res = await fetch(API_BASE + '/token', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: document.getElementById('username').value, password: document.getElementById('password').value })
+            });
+            if (res.ok) {
+                const data = await res.json();
+                token = data.access_token;
+                localStorage.setItem('token', token);
+                showEmployeesSection();
+                loadEmployees();
+                const err = document.getElementById('login-error');
+                err.textContent = ''; err.classList.add('hidden');
+            } else {
+                const err = document.getElementById('login-error');
+                err.textContent = 'Utilizator sau parolă incorectă';
+                err.classList.remove('hidden');
+            }
+        } catch (e) { console.error('Login error', e); }
+    });
+
+    // ===== LOGOUT =====
+    document.getElementById('logout-btn').addEventListener('click', () => {
+        token = null; localStorage.removeItem('token'); allEmployees = [];
+        showLoginSection();
+    });
+
+    // ===== VALIDATION HELPERS =====
+    function setError(fieldId, message) {
+        const el = document.getElementById(fieldId);
+        if (!el) return;
+        const err = document.getElementById('err-' + fieldId.replace('employee-', ''));
+        if (message) {
+            el.classList.add('border-red-500'); el.classList.remove('border-gray-300');
+            if (err) { err.textContent = message; err.classList.remove('hidden'); }
+        } else {
+            el.classList.remove('border-red-500'); el.classList.add('border-gray-300');
+            if (err) { err.textContent = ''; err.classList.add('hidden'); }
+        }
+    }
+
+    function setPhoneError(msg) {
+        ['employee-telefon-country','employee-telefon-number'].forEach(id => {
+            const el = document.getElementById(id);
+            if (msg) { el.classList.add('border-red-500'); el.classList.remove('border-gray-300'); }
+            else { el.classList.remove('border-red-500'); el.classList.add('border-gray-300'); }
+        });
+        const err = document.getElementById('err-telefon');
+        err.textContent = msg;
+        msg ? err.classList.remove('hidden') : err.classList.add('hidden');
+    }
+
+    function clearFormErrors() {
+        ['employee-idnp','employee-nume','employee-prenume','employee-titlu_functie',
+         'employee-data_nasterii','employee-telefon-country','employee-telefon-number',
+         'employee-email','employee-data_angajarii'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) { el.classList.remove('border-red-500'); el.classList.add('border-gray-300'); }
+        });
+        document.querySelectorAll('[id^="err-"]').forEach(el => { el.textContent = ''; el.classList.add('hidden'); });
+        const banner = document.getElementById('form-error-banner');
+        banner.textContent = ''; banner.classList.add('hidden');
+    }
+
+    // ===== VALIDATORS =====
+    function validateIdnp(v) {
+        if (!v) return 'Câmpul IDNP este obligatoriu';
+        if (v.length !== 13 || !/^\d+$/.test(v)) return 'IDNP-ul trebuie să conțină exact 13 cifre';
+        if (v[0] !== '2' && v.slice(0, 2) !== '09') return 'IDNP-ul introdus nu are un format valid';
+        return '';
+    }
+    function validateEmail(v) {
+        if (!v) return '';
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Adresa de e-mail introdusă nu este validă';
+    }
+    function validateDataNasterii(v) {
+        if (!v) return 'Data nașterii este obligatorie';
+        const birth = new Date(v);
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        if (birth > today) return 'Data nașterii nu poate fi o dată viitoare';
+        const minBirth = new Date(today);
+        minBirth.setFullYear(minBirth.getFullYear() - 16);
+        if (birth > minBirth) return 'Angajatul trebuie să aibă minimum 16 ani';
+        return '';
+    }
+    function validateDataAngajarii(nasterii, angajarii) {
+        if (!angajarii) return 'Data angajării este obligatorie';
+        if (!nasterii) return '';
+        const minHire = new Date(nasterii); minHire.setFullYear(minHire.getFullYear() + 16);
+        if (new Date(angajarii) < minHire) return 'Angajatul trebuie să aibă minimum 16 ani la data angajării';
+        return '';
+    }
+    function validateTelefon(country, number) {
+        if (!country) return 'Selectați codul de țară';
+        if (!number) return 'Numărul de telefon este obligatoriu';
+        if (!/^\d+$/.test(number)) return 'Numărul de telefon poate conține doar cifre';
+        return '';
+    }
+
+    function validateForm() {
+        let valid = true;
+        const idnpErr = validateIdnp(document.getElementById('employee-idnp').value.trim());
+        setError('employee-idnp', idnpErr); if (idnpErr) valid = false;
+        const numeErr = document.getElementById('employee-nume').value.trim() ? '' : 'Câmpul Nume este obligatoriu';
+        setError('employee-nume', numeErr); if (numeErr) valid = false;
+        const prenumeErr = document.getElementById('employee-prenume').value.trim() ? '' : 'Câmpul Prenume este obligatoriu';
+        setError('employee-prenume', prenumeErr); if (prenumeErr) valid = false;
+        const functieErr = document.getElementById('employee-titlu_functie').value ? '' : 'Selectați titlul funcției';
+        setError('employee-titlu_functie', functieErr); if (functieErr) valid = false;
+        const nasterii = document.getElementById('employee-data_nasterii').value;
+        const angajarii = document.getElementById('employee-data_angajarii').value;
+        const nasteriiErr = validateDataNasterii(nasterii);
+        setError('employee-data_nasterii', nasteriiErr); if (nasteriiErr) valid = false;
+        const telErr = validateTelefon(document.getElementById('employee-telefon-country').value, document.getElementById('employee-telefon-number').value.trim());
+        setPhoneError(telErr); if (telErr) valid = false;
+        const emailErr = validateEmail(document.getElementById('employee-email').value.trim());
+        setError('employee-email', emailErr); if (emailErr) valid = false;
+        const angajariiErr = validateDataAngajarii(nasterii, angajarii);
+        setError('employee-data_angajarii', angajariiErr); if (angajariiErr) valid = false;
+        return valid;
+    }
+
+    // ===== LIVE VALIDATION =====
+    document.getElementById('employee-idnp').addEventListener('input', e => setError('employee-idnp', validateIdnp(e.target.value.trim())));
+    document.getElementById('employee-nume').addEventListener('input', e => setError('employee-nume', e.target.value.trim() ? '' : 'Câmpul Nume este obligatoriu'));
+    document.getElementById('employee-prenume').addEventListener('input', e => setError('employee-prenume', e.target.value.trim() ? '' : 'Câmpul Prenume este obligatoriu'));
+    document.getElementById('employee-titlu_functie').addEventListener('change', e => setError('employee-titlu_functie', e.target.value ? '' : 'Selectați titlul funcției'));
+    document.getElementById('employee-data_nasterii').addEventListener('change', e => {
+        setError('employee-data_nasterii', validateDataNasterii(e.target.value));
+        const ang = document.getElementById('employee-data_angajarii').value;
+        if (ang) setError('employee-data_angajarii', validateDataAngajarii(e.target.value, ang));
+    });
+    document.getElementById('employee-data_angajarii').addEventListener('change', e =>
+        setError('employee-data_angajarii', validateDataAngajarii(document.getElementById('employee-data_nasterii').value, e.target.value))
+    );
+    document.getElementById('employee-email').addEventListener('input', e => setError('employee-email', validateEmail(e.target.value.trim())));
+    ['employee-telefon-country','employee-telefon-number'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () =>
+            setPhoneError(validateTelefon(document.getElementById('employee-telefon-country').value, document.getElementById('employee-telefon-number').value.trim()))
+        );
+    });
+
+    // ===== SAVE =====
+    function setSaveLoading(loading) {
+        const btn = document.getElementById('save-employee-btn');
+        btn.disabled = loading;
+        document.getElementById('save-spinner').classList.toggle('hidden', !loading);
+        document.getElementById('save-text').textContent = loading ? 'Se salvează...' : 'Salvează';
+    }
+
+    document.getElementById('save-employee-btn').addEventListener('click', async () => {
+        if (!validateForm()) return;
+        setSaveLoading(true);
+        const id = document.getElementById('employee-id').value;
+        const employee = {
+            idnp: document.getElementById('employee-idnp').value.trim(),
+            nume: document.getElementById('employee-nume').value.trim(),
+            prenume: document.getElementById('employee-prenume').value.trim(),
+            titlu_functie: document.getElementById('employee-titlu_functie').value,
+            sex: document.getElementById('employee-sex').value,
+            data_nasterii: document.getElementById('employee-data_nasterii').value,
+            domiciliul: document.getElementById('employee-domiciliul').value.trim() || null,
+            telefon: document.getElementById('employee-telefon-country').value + '-' + document.getElementById('employee-telefon-number').value.trim(),
+            email: document.getElementById('employee-email').value.trim() || null,
+            data_angajarii: document.getElementById('employee-data_angajarii').value,
+            observatii: document.getElementById('employee-observatii').value.trim() || null
+        };
+        try {
+            const res = await fetch(API_BASE + '/employees' + (id ? '/' + id : ''), {
+                method: id ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify(employee)
+            });
+            if (res.ok) {
+                hideModal('employee-modal');
+                await loadEmployees();
+                showToast(id ? 'Angajatul a fost actualizat cu succes' : 'Angajatul a fost adăugat cu succes', 'success');
+            } else {
+                const err = await res.json();
+                const detail = err.detail;
+                if (typeof detail === 'string' && detail.includes('IDNP')) {
+                    setError('employee-idnp', detail);
+                } else {
+                    let msg = 'A apărut o eroare. Vă rugăm să încercați din nou.';
+                    if (typeof detail === 'string') msg = detail;
+                    else if (Array.isArray(detail) && detail.length > 0) msg = detail.join('; ');
+                    const banner = document.getElementById('form-error-banner');
+                    banner.textContent = msg; banner.classList.remove('hidden');
+                }
+            }
+        } catch (e) {
+            console.error('Save error', e);
+            showToast('Eroare de conexiune. Verificați serverul.', 'error');
+        } finally {
+            setSaveLoading(false);
+        }
+    });
+
+    // ===== ADD =====
+    document.getElementById('add-employee-btn').addEventListener('click', () => {
+        ['employee-id','employee-idnp','employee-nume','employee-prenume','employee-domiciliul',
+         'employee-telefon-number','employee-email','employee-observatii'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('employee-titlu_functie').value = '';
+        document.getElementById('employee-sex').value = 'M';
+        document.getElementById('employee-data_nasterii').value = '';
+        document.getElementById('employee-telefon-country').value = '';
+        document.getElementById('employee-data_angajarii').value = '';
+        clearFormErrors();
+        document.getElementById('modal-title').textContent = 'Adaugă Angajat';
+        showModal('employee-modal');
+    });
+
+    // ===== VIEW =====
+    async function viewEmployee(id) {
+        try {
+            const res = await fetch(API_BASE + '/employees/' + id, { headers: { 'Authorization': 'Bearer ' + token } });
+            if (!res.ok) return;
+            const e = await res.json();
+            const staj = formatStaj(calculateStajMonths(e.data_angajarii));
+            const gClass = e.sex === 'M' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700';
+            const gText = e.sex === 'M' ? 'Masculin' : 'Feminin';
+            const initials = e.nume[0] + e.prenume[0];
+            document.getElementById('view-employee-content').innerHTML =
+                '<div class="flex items-center gap-4 mb-5 pb-4 border-b border-gray-100">' +
+                    '<div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white font-bold text-xl shrink-0">' + initials + '</div>' +
+                    '<div><p class="text-xl font-bold text-gray-900">' + e.nume + ' ' + e.prenume + '</p>' +
+                    '<p class="text-sm text-gray-500">' + e.titlu_functie + '</p></div>' +
+                '</div>' +
+                '<div class="grid grid-cols-2 gap-3">' +
+                    vf('Cod Angajat', e.cod_angajat) +
+                    vf('IDNP', '<span class="font-mono">' + e.idnp + '</span>') +
+                    vf('Sex', '<span class="inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ' + gClass + '">' + gText + '</span>') +
+                    vf('Vârstă', e.varsta + ' ani') +
+                    vf('Data Nașterii', e.data_nasterii) +
+                    vf('Staj', staj) +
+                    vf('Data Angajării', e.data_angajarii) +
+                    vf('Telefon', '<span class="font-mono">' + e.telefon + '</span>') +
+                    (e.email ? vf('Email', '<a href="mailto:' + e.email + '" class="text-blue-600 hover:underline">' + e.email + '</a>') : '') +
+                    (e.domiciliul ? vf('Domiciliul', e.domiciliul) : '') +
+                '</div>' +
+                (e.observatii ? '<div class="mt-3 p-3 bg-gray-50 rounded-lg"><p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Observații</p><p class="text-sm text-gray-700">' + e.observatii + '</p></div>' : '');
+            document.getElementById('view-modal-title').textContent = e.nume + ' ' + e.prenume;
+            showModal('view-modal');
+        } catch (err) { console.error('View error', err); }
+    }
+
+    function vf(label, value) {
+        return '<div class="bg-gray-50 rounded-lg p-3"><p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">' + label + '</p><p class="text-sm text-gray-900">' + (value || '—') + '</p></div>';
+    }
+
+    // ===== EDIT =====
+    async function editEmployee(id) {
+        try {
+            const res = await fetch(API_BASE + '/employees/' + id, { headers: { 'Authorization': 'Bearer ' + token } });
+            if (!res.ok) return;
+            const e = await res.json();
+            document.getElementById('employee-id').value = e.id;
+            document.getElementById('employee-idnp').value = e.idnp;
+            document.getElementById('employee-nume').value = e.nume;
+            document.getElementById('employee-prenume').value = e.prenume;
+            document.getElementById('employee-titlu_functie').value = e.titlu_functie;
+            document.getElementById('employee-sex').value = e.sex;
+            document.getElementById('employee-data_nasterii').value = e.data_nasterii;
+            document.getElementById('employee-domiciliul').value = e.domiciliul ?? '';
+            const [country, number] = e.telefon.split('-');
+            document.getElementById('employee-telefon-country').value = country;
+            document.getElementById('employee-telefon-number').value = number;
+            document.getElementById('employee-email').value = e.email ?? '';
+            document.getElementById('employee-data_angajarii').value = e.data_angajarii;
+            document.getElementById('employee-observatii').value = e.observatii ?? '';
+            clearFormErrors();
+            document.getElementById('modal-title').textContent = 'Editează Angajat';
+            showModal('employee-modal');
+        } catch (err) { console.error('Edit error', err); }
+    }
+
+    // ===== DELETE =====
+    function confirmDelete(id, name) {
+        pendingDeleteId = id;
+        document.getElementById('delete-modal-text').textContent = 'Urmează să ștergeți angajatul „' + name + '". Această acțiune este ireversibilă.';
+        showModal('delete-modal');
+    }
+
+    document.getElementById('delete-confirm-btn').addEventListener('click', async () => {
+        if (!pendingDeleteId) return;
+        try {
+            const res = await fetch(API_BASE + '/employees/' + pendingDeleteId, {
+                method: 'DELETE',
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            hideModal('delete-modal');
+            if (res.ok) {
+                await loadEmployees();
+                showToast('Angajatul a fost șters cu succes', 'success');
+            } else {
+                showToast('Eroare la ștergere. Încercați din nou.', 'error');
+            }
+        } catch (e) {
+            console.error('Delete error', e);
+            showToast('Eroare de conexiune.', 'error');
+        } finally { pendingDeleteId = null; }
+    });
+
+    // ===== INIT =====
+    loadConfig();
+    if (token) { showEmployeesSection(); loadEmployees(); }
+</script>
+</body>
+</html>
