@@ -176,4 +176,5 @@ def get_country_codes():
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=5000)
+    import os
+    uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", 5000)))
