@@ -1,6 +1,6 @@
 from fastapi import FastAPI, HTTPException, Depends, status, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from contextlib import asynccontextmanager
@@ -92,6 +92,10 @@ app.add_middleware(
 
 # Static files
 app.mount("/static", StaticFiles(directory="static"), name="static")
+@app.get("/")
+
+def serve_frontend():
+    return FileResponse("static/index.html")
 
 @app.post("/token", response_model=dict)
 def login(user: User, db: sqlite3.Connection = Depends(get_db)):
