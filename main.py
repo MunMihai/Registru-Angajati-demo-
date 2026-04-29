@@ -93,9 +93,12 @@ app.add_middleware(
 # Static files
 app.mount("/static", StaticFiles(directory="static"), name="static")
 @app.get("/")
-
 def serve_frontend():
     return FileResponse("static/index.html")
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
 
 @app.post("/token", response_model=dict)
 def login(user: User, db: sqlite3.Connection = Depends(get_db)):
