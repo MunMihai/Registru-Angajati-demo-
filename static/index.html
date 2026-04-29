@@ -29,11 +29,11 @@
         </div>
         <form id="login-form" class="space-y-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Utilizator</label>
+                <label for="username" class="block text-sm font-medium text-gray-700 mb-1">Utilizator</label>
                 <input type="text" id="username" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" required>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Parolă</label>
+                <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Parolă</label>
                 <input type="password" id="password" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition" required>
             </div>
             <div id="login-error" class="hidden p-3 bg-red-50 border border-red-200 text-red-600 rounded-lg text-sm"></div>
@@ -124,17 +124,17 @@
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="bg-gray-50 border-b border-gray-200 text-left">
-                            <th id="th-nume" onclick="setSort('nume')" class="px-4 py-3 font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 select-none whitespace-nowrap">
+                            <th id="th-nume" onclick="setSort('nume')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setSort('nume')}" tabindex="0" class="px-4 py-3 font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 select-none whitespace-nowrap">
                                 <div class="flex items-center gap-1">Nume <span class="sort-icon text-gray-300 text-xs">↕</span></div>
                             </th>
-                            <th id="th-prenume" onclick="setSort('prenume')" class="px-4 py-3 font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 select-none whitespace-nowrap">
+                            <th id="th-prenume" onclick="setSort('prenume')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setSort('prenume')}" tabindex="0" class="px-4 py-3 font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 select-none whitespace-nowrap">
                                 <div class="flex items-center gap-1">Prenume <span class="sort-icon text-gray-300 text-xs">↕</span></div>
                             </th>
-                            <th id="th-varsta" onclick="setSort('varsta')" class="px-4 py-3 font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 select-none whitespace-nowrap">
+                            <th id="th-varsta" onclick="setSort('varsta')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setSort('varsta')}" tabindex="0" class="px-4 py-3 font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 select-none whitespace-nowrap">
                                 <div class="flex items-center gap-1">Vârstă <span class="sort-icon text-gray-300 text-xs">↕</span></div>
                             </th>
                             <th class="px-4 py-3 font-semibold text-gray-600 whitespace-nowrap">Gen</th>
-                            <th id="th-staj" onclick="setSort('staj')" class="px-4 py-3 font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 select-none whitespace-nowrap">
+                            <th id="th-staj" onclick="setSort('staj')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setSort('staj')}" tabindex="0" class="px-4 py-3 font-semibold text-gray-600 cursor-pointer hover:bg-gray-100 select-none whitespace-nowrap">
                                 <div class="flex items-center gap-1">Staj <span class="sort-icon text-gray-300 text-xs">↕</span></div>
                             </th>
                             <th class="px-4 py-3 font-semibold text-gray-600">Funcție</th>
@@ -162,8 +162,8 @@
 </div>
 
 <!-- ===== FORM MODAL ===== -->
-<div id="employee-modal" class="hidden fixed inset-0 bg-black/50 z-40 flex items-start justify-center p-4 pt-12 overflow-y-auto" onclick="handleModalBackdrop(event,'employee-modal')">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col my-auto" onclick="event.stopPropagation()">
+<div id="employee-modal" class="hidden fixed inset-0 bg-black/50 z-40 flex items-start justify-center p-4 pt-12 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modal-title" onkeydown="if(event.key==='Escape')hideModal('employee-modal')" onclick="handleModalBackdrop(event,'employee-modal')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col my-auto" role="document" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
             <h3 id="modal-title" class="text-lg font-semibold text-gray-900">Adaugă Angajat</h3>
             <button onclick="hideModal('employee-modal')" class="p-1.5 hover:bg-gray-100 rounded-lg transition text-gray-400 hover:text-gray-600">
@@ -176,26 +176,26 @@
                 <input type="hidden" id="employee-id">
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">IDNP <span class="text-red-500">*</span></label>
+                    <label for="employee-idnp" class="block text-sm font-medium text-gray-700 mb-1">IDNP <span class="text-red-500">*</span></label>
                     <input type="text" id="employee-idnp" maxlength="13" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     <p id="err-idnp" class="hidden mt-1 text-xs text-red-500"></p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Nume <span class="text-red-500">*</span></label>
+                        <label for="employee-nume" class="block text-sm font-medium text-gray-700 mb-1">Nume <span class="text-red-500">*</span></label>
                         <input type="text" id="employee-nume" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <p id="err-nume" class="hidden mt-1 text-xs text-red-500"></p>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Prenume <span class="text-red-500">*</span></label>
+                        <label for="employee-prenume" class="block text-sm font-medium text-gray-700 mb-1">Prenume <span class="text-red-500">*</span></label>
                         <input type="text" id="employee-prenume" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <p id="err-prenume" class="hidden mt-1 text-xs text-red-500"></p>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Titlul Funcției <span class="text-red-500">*</span></label>
+                    <label for="employee-titlu_functie" class="block text-sm font-medium text-gray-700 mb-1">Titlul Funcției <span class="text-red-500">*</span></label>
                     <select id="employee-titlu_functie" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
                         <option value="">Selectați funcția...</option>
                     </select>
@@ -204,26 +204,26 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Sex <span class="text-red-500">*</span></label>
+                        <label for="employee-sex" class="block text-sm font-medium text-gray-700 mb-1">Sex <span class="text-red-500">*</span></label>
                         <select id="employee-sex" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white">
                             <option value="M">Masculin</option>
                             <option value="F">Feminin</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Data Nașterii <span class="text-red-500">*</span></label>
+                        <label for="employee-data_nasterii" class="block text-sm font-medium text-gray-700 mb-1">Data Nașterii <span class="text-red-500">*</span></label>
                         <input type="date" id="employee-data_nasterii" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                         <p id="err-data_nasterii" class="hidden mt-1 text-xs text-red-500"></p>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Domiciliul</label>
+                    <label for="employee-domiciliul" class="block text-sm font-medium text-gray-700 mb-1">Domiciliul</label>
                     <input type="text" id="employee-domiciliul" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Telefon <span class="text-red-500">*</span></label>
+                    <label for="employee-telefon-number" class="block text-sm font-medium text-gray-700 mb-1">Telefon <span class="text-red-500">*</span></label>
                     <div class="flex gap-2">
                         <select id="employee-telefon-country" class="px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white w-28 shrink-0">
                             <option value="">Țară</option>
@@ -234,19 +234,19 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <label for="employee-email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
                     <input type="text" id="employee-email" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     <p id="err-email" class="hidden mt-1 text-xs text-red-500"></p>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Data Angajării <span class="text-red-500">*</span></label>
+                    <label for="employee-data_angajarii" class="block text-sm font-medium text-gray-700 mb-1">Data Angajării <span class="text-red-500">*</span></label>
                     <input type="date" id="employee-data_angajarii" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     <p id="err-data_angajarii" class="hidden mt-1 text-xs text-red-500"></p>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">Observații</label>
+                    <label for="employee-observatii" class="block text-sm font-medium text-gray-700 mb-1">Observații</label>
                     <textarea id="employee-observatii" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none transition focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"></textarea>
                 </div>
             </form>
@@ -267,8 +267,8 @@
 </div>
 
 <!-- ===== VIEW MODAL ===== -->
-<div id="view-modal" class="hidden fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-4" onclick="handleModalBackdrop(event,'view-modal')">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]" onclick="event.stopPropagation()">
+<div id="view-modal" class="hidden fixed inset-0 bg-black/50 z-40 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="view-modal-title" onkeydown="if(event.key==='Escape')hideModal('view-modal')" onclick="handleModalBackdrop(event,'view-modal')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col max-h-[90vh]" role="document" onclick="event.stopPropagation()">
         <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 shrink-0">
             <h3 id="view-modal-title" class="text-lg font-semibold text-gray-900">Detalii Angajat</h3>
             <button onclick="hideModal('view-modal')" class="p-1.5 hover:bg-gray-100 rounded-lg transition text-gray-400 hover:text-gray-600">
@@ -283,8 +283,8 @@
 </div>
 
 <!-- ===== DELETE CONFIRM MODAL ===== -->
-<div id="delete-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
+<div id="delete-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" onkeydown="if(event.key==='Escape')hideModal('delete-modal')">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6" role="document">
         <div class="flex items-start gap-3 mb-4">
             <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center shrink-0 mt-0.5">
                 <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -292,7 +292,7 @@
                 </svg>
             </div>
             <div>
-                <h3 class="font-semibold text-gray-900">Confirmare ștergere</h3>
+                <h3 id="delete-modal-title" class="font-semibold text-gray-900">Confirmare ștergere</h3>
                 <p id="delete-modal-text" class="text-sm text-gray-500 mt-1">Această acțiune este ireversibilă.</p>
             </div>
         </div>
@@ -465,7 +465,7 @@
                         '<button onclick="editEmployee(' + emp.id + ')" title="Editează" class="p-1.5 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition">' +
                             '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>' +
                         '</button>' +
-                        '<button onclick="confirmDelete(' + emp.id + ',\'' + emp.nume.replace(/'/g, "\\'") + ' ' + emp.prenume.replace(/'/g, "\\'") + '\')" title="Șterge" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">' +
+                        '<button onclick="confirmDelete(' + emp.id + ',\'' + emp.nume.replaceAll("'", "\\'") + ' ' + emp.prenume.replaceAll("'", "\\'") + '\')" title="Șterge" class="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition">' +
                             '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' +
                         '</button>' +
                     '</div>' +
