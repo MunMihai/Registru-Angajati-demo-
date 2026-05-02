@@ -81,6 +81,14 @@ DATABASE_URL=sqlite:///./employees.db
 ADMIN_USERNAME=<utilizator-admin>
 ADMIN_PASSWORD=<parola-admin>
 ```
+## Credențiale de testare
+
+Pentru testarea aplicației, poate fi utilizat următorul cont:
+
+| Câmp | Valoare |
+|---|---|
+| Utilizator | `admin` |
+| Parolă | `admin123` |
 
 > Credențialele admin sunt create automat la primul start dacă utilizatorul nu există în bază.
 > Aplicația nu pornește dacă `SECRET_KEY`, `ADMIN_USERNAME` sau `ADMIN_PASSWORD` lipsesc din `.env`.
